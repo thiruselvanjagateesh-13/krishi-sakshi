@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KrishiConnect – Farmer’s Friend</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.hidden { display: none; }
+.lang-card:hover { transform: scale(1.05); transition: all 0.3s ease; cursor: pointer; }
+.card:hover { background-color: #e0f7e0; cursor: pointer; }
+.user-msg { background-color: #4ade80; color: white; text-align: right; padding: 6px; border-radius: 10px; max-width: 70%; margin-left: auto; }
+.bot-msg { background-color: #e5e7eb; text-align: left; padding: 6px; border-radius: 10px; max-width: 70%; }
+</style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<!-- LANGUAGE SELECTION -->
+<section id="language-page" class="min-h-screen flex flex-col justify-center items-center bg-yellow-50">
+<div class="text-center mb-8">
+<h2 class="text-3xl font-bold text-green-700">Choose Your Language</h2>
+<p class="text-gray-600 mt-2">Select the language to use in the app</p>
+</div>
+<div class="grid grid-cols-2 gap-8">
+<div onclick="setLang('en')" class="lang-card bg-white shadow-lg rounded-xl p-6 flex flex-col items-center">
+<img src="https://cdn-icons-png.flaticon.com/512/197/197484.png" alt="English" class="w-20 h-20 mb-4">
+<h3 class="font-bold text-lg">English</h3>
+</div>
+<div onclick="setLang('ml')" class="lang-card bg-white shadow-lg rounded-xl p-6 flex flex-col items-center">
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6c/Flag_of_Kerala.png" alt="Malayalam" class="w-20 h-20 mb-4">
+<h3 class="font-bold text-lg">മലയാളം</h3>
+</div>
+</div>
+</section>
+
+<!-- FRONT HOME -->
+<section id="front-home" class="hidden min-h-screen flex flex-col justify-between">
+<div class="relative">
+<img src="https://images.unsplash.com/photo-1604998107468-d1f20f3edb0c?auto=format&fit=crop&w=1600&q=80" alt="Farmer working" class="w-full h-80 object-cover">
+<div class="absolute inset-0 bg-black/40 flex flex-col justify-center items-center text-center text-white">
+<h1 id="home-title" class="text-4xl font-bold"></h1>
+<p id="home-subtitle" class="text-lg mt-2"></p>
+<button onclick="goToPage('login-page')" class="mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg shadow-lg" id="home-button"></button>
+</div>
+</div>
+
+<div class="grid md:grid-cols-4 gap-6 p-8 text-center">
+<div class="bg-white shadow-lg rounded-xl p-6">
+<div class="text-4xl mb-3">🌾</div>
+<h3 id="crop-title" class="font-bold mb-2"></h3>
+<p id="crop-desc" class="text-sm text-gray-600"></p>
+</div>
+<div class="bg-white shadow-lg rounded-xl p-6">
+<div class="text-4xl mb-3">☁</div>
+<h3 id="weather-title" class="font-bold mb-2"></h3>
+<p id="weather-desc" class="text-sm text-gray-600"></p>
+</div>
+<div class="bg-white shadow-lg rounded-xl p-6">
+<div class="text-4xl mb-3">💧</div>
+<h3 id="irrigation-title" class="font-bold mb-2"></h3>
+<p id="irrigation-desc" class="text-sm text-gray-600"></p>
+</div>
+<div class="bg-white shadow-lg rounded-xl p-6">
+<div class="text-4xl mb-3">📈</div>
+<h3 id="market-title" class="font-bold mb-2"></h3>
+<p id="market-desc" class="text-sm text-gray-600"></p>
+</div>
+</div>
+
+<footer class="bg-green-700 text-white py-4 text-center" id="footer-text"></footer>
+</section>
+
+<!-- LOGIN PAGE -->
+<section id="login-page" class="hidden min-h-screen flex flex-col justify-center items-center bg-yellow-50">
+<div class="bg-white rounded-xl shadow-lg p-8 w-80">
+<h2 id="login-title" class="text-2xl font-bold text-green-700 mb-2"></h2>
+<p id="login-subtitle" class="text-gray-600 mb-6"></p>
+<input type="text" placeholder="" class="w-full border rounded-lg px-4 py-2 mb-4" id="phone-input"/>
+<input type="password" placeholder="" class="w-full border rounded-lg px-4 py-2 mb-4" id="otp-input"/>
+<button onclick="goToPage('dashboard-page')" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700" id="login-button"></button>
+</div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard-page" class="hidden min-h-screen flex flex-col bg-white">
+<header class="bg-green-600 text-white p-4 text-center text-xl font-bold" id="dashboard-title"></header>
+
+<div class="grid md:grid-cols-2 gap-6 p-6 text-center">
+<button onclick="goToPage('chat-page')" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition" id="chat-button">💬 <h3></h3></button>
+<button onclick="goToPage('history-page')" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition" id="history-button">📜 <h3></h3></button>
+<button onclick="goToPage('profile-page')" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition" id="profile-button">👤 <h3></h3></button>
+<button onclick="logout()" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition" id="logout-button">🚪 <h3></h3></button>
+</div>
+
+<div class="grid md:grid-cols-4 gap-6 px-6 pb-6 text-center">
+<button onclick="goToPage('crop-page')" class="bg-green-50 p-4 rounded-lg" id="shortcut-crop"></button>
+<button onclick="goToPage('weather-page')" class="bg-green-50 p-4 rounded-lg" id="shortcut-weather"></button>
+<button onclick="goToPage('irrigation-page')" class="bg-green-50 p-4 rounded-lg" id="shortcut-irrigation"></button>
+<button onclick="goToPage('market-page')" class="bg-green-50 p-4 rounded-lg" id="shortcut-market"></button>
+</div>
+</section>
+
+<!-- FEATURE PAGES -->
+<section id="crop-page" class="hidden min-h-screen bg-white">
+<header class="bg-green-600 text-white p-4 flex items-center justify-between">
+<h2 id="crop-header"></h2>
+<button onclick="goToPage('dashboard-page')" class="bg-red-500 text-white px-3 py-1 rounded">Exit</button>
+</header>
+<div class="p-6 space-y-2" id="crop-content"></div>
+</section>
+
+<section id="weather-page" class="hidden min-h-screen bg-white">
+<header class="bg-green-600 text-white p-4 flex items-center justify-between">
+<h2 id="weather-header"></h2>
+<button onclick="goToPage('dashboard-page')" class="bg-red-500 text-white px-3 py-1 rounded">Exit</button>
+</header>
+<div class="p-6 space-y-2" id="weather-content"></div>
+</section>
+
+<section id="irrigation-page" class="hidden min-h-screen bg-white">
+<header class="bg-green-600 text-white p-4 flex items-center justify-between">
+<h2 id="irrigation-header"></h2>
+<button onclick="goToPage('dashboard-page')" class="bg-red-500 text-white px-3 py-1 rounded">Exit</button>
+</header>
+<div class="p-6 space-y-2" id="irrigation-content"></div>
+</section>
+
+<section id="market-page" class="hidden min-h-screen bg-white">
+<header class="bg-green-600 text-white p-4 flex items-center justify-between">
+<h2 id="market-header"></h2>
+<button onclick="goToPage('dashboard-page')" class="bg-red-500 text-white px-3 py-1 rounded">Exit</button>
+</header>
+<div class="p-6 space-y-2" id="market-content"></div>
+</section>
+
+<!-- CHAT PAGE -->
+<section id="chat-page" class="hidden min-h-screen flex flex-col bg-gray-50">
+<header class="bg-green-600 text-white p-4 flex items-center justify-between">
+<h2 id="chat-header"></h2>
+<button onclick="goToPage('dashboard-page')" class="bg-red-500 text-white px-3 py-1 rounded">Exit</button>
+</header>
+<div id="chat-box" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+<div class="p-4 flex">
+<input id="user-input" type="text" placeholder="" class="flex-1 border rounded-l px-4 py-2" />
+<button onclick="sendMessage()" class="bg-green-600 text-white px-4 py-2 rounded-r">➤</button>
+</div>
+</section>
+
+<!-- HISTORY PAGE -->
+<section id="history-page" class="hidden min-h-screen bg-white">
+<header class="bg-green-600 text-white p-4 flex items-center justify-between">
+<h2 id="history-header"></h2>
+<button onclick="goToPage('dashboard-page')" class="bg-red-500 text-white px-3 py-1 rounded">Exit</button>
+</header>
+<div id="history-list" class="p-6 space-y-3"></div>
+</section>
+
+<!-- PROFILE PAGE -->
+<section id="profile-page" class="hidden min-h-screen bg-white">
+<header class="bg-green-600 text-white p-4 flex items-center justify-between">
+<h2 id="profile-header"></h2>
+<button onclick="goToPage('dashboard-page')" class="bg-red-500 text-white px-3 py-1 rounded">Exit</button>
+</header>
+<div class="p-6 space-y-2" id="profile-content"></div>
+</section>
+
+<!-- JS -->
+<script>
+const langTexts = {
+en: {
+homeTitle:"🌱 KrishiConnect", homeSubtitle:"Your AI-powered Farming Assistant", homeButton:"Get Started →",
+cropTitle:"Crop Advice", cropDesc:"AI-based suggestions for your soil and season.",
+weatherTitle:"Weather Updates", weatherDesc:"Get forecasts & alerts to protect your crops.",
+irrigationTitle:"Smart Irrigation", irrigationDesc:"Save water with timely irrigation reminders.",
+marketTitle:"Market Prices", marketDesc:"Stay updated with real-time mandi prices.",
+footerText:"© 2025 KrishiConnect | Empowering Farmers with AI",
+loginTitle:"Login", loginSubtitle:"Access your farming assistant", loginButton:"Login →",
+dashboardTitle:"Krishi Dashboard", chatButton:"Chat Assistant", historyButton:"History",
+profileButton:"Profile", logoutButton:"Logout",
+shortcutCrop:"🌾 Crop Advice", shortcutWeather:"☁ Weather", shortcutIrrigation:"💧 Irrigation", shortcutMarket:"📈 Market",
+cropContent:["Paddy cultivation is suitable in Kharif season.","Coconut and Banana can grow throughout the year.","Spices grow well in hilly areas of Kerala.","Use organic manure to enhance soil fertility.","Rotate crops to maintain soil health and reduce pests."],
+weatherContent:["Today: 27°C, Light Rain.","Ensure proper drainage to prevent crop damage.","Humidity: 80% suitable for paddy growth.","Wind: Moderate, no high wind alerts.","Upcoming week: Rain likely on Thursday and Saturday."],
+irrigationContent:["Drip irrigation can save up to 50% water.","Paddy fields require 5cm water during tillering.","Check moisture levels before irrigating.","Use sprinklers for vegetables and fruits.","Avoid over-irrigation to prevent root rot."],
+marketContent:["Paddy: ₹22/kg","Coconut: ₹38/piece","Banana: ₹55/kg","Spices: Cardamom ₹1200/kg, Pepper ₹450/kg","Check local mandis for latest prices daily."],
+chatHeader:"Krishi Mitra", historyHeader:"Chat History", profileHeader:"My Profile",
+profileContent:["Name: Farmer Ram","Phone: +91 98765 43210","Location: Thrissur, Kerala","Crops: Paddy, Coconut, Banana","Experience: 10 years in farming"]
+},
+ml: {
+homeTitle:"🌱 കൃഷികണക്ട്", homeSubtitle:"നിങ്ങളുടെ AI-ശക്തിയുള്ള കൃഷി സഹായി", homeButton:"ആരംഭിക്കുക →",
+cropTitle:"വിത്ത് ഉപദേശം", cropDesc:"നിങ്ങളുടെ മണ്ണിനും കാലാവസ്ഥയ്ക്കുമനുസരിച്ചുള്ള AI നിർദ്ദേശങ്ങൾ.",
+weatherTitle:"കാലാവസ്ഥ അപ്‌ഡേറ്റുകൾ", weatherDesc:"നിങ്ങളുടെ വിളകൾ സംരക്ഷിക്കാൻ പ്രവചനങ്ങളും മുന്നറിയിപ്പുകളും ലഭിക്കുക.",
+irrigationTitle:"സ്മാർട്ട് ജലീകരണം", irrigationDesc:"സമയബന്ധിത ജലീകരണ ഓർമ്മപ്പെടുത്തലിലൂടെ വെള്ളം ലാഭിക്കുക.",
+marketTitle:"വിപണി വിലകൾ", marketDesc:"തൽസമയം മണ്ടി വിലകൾ അപ്‌ഡേറ്റ് ചെയ്യുക.",
+footerText:"© 2025 കൃഷികണക്ട് | കൃഷിക്കാരെ AI-യിലൂടെ ശക്തിപ്പെടുത്തുന്നു",
+loginTitle:"ലോഗിൻ", loginSubtitle:"നിങ്ങളുടെ കൃഷി സഹായി പ്രവേശിപ്പിക്കുക", loginButton:"ലോഗിൻ →",
+dashboardTitle:"കൃഷി ഡാഷ്ബോർഡ്", chatButton:"ചാറ്റ് സഹായി", historyButton:"ചരിത്രം",
+profileButton:"പ്രൊഫൈൽ", logoutButton:"ലോഗ് ഔട്ട്",
+shortcutCrop:"🌾 വിത്ത് ഉപദേശം", shortcutWeather:"☁ കാലാവസ്ഥ", shortcutIrrigation:"💧 ജലീകരണം", shortcutMarket:"📈 വിപണി",
+cropContent:["ഖരിഫ് സീസണിൽ പാടശേഖരം അനുയോജ്യം.","തേനിയും വാഴയും സകല വർഷവും വളരാൻ കഴിയും.","മേല്പാടുകളിലെ മസാലകൾ നല്ല വിളയുമാണ്.","മണ്ണിന്റെ ഉപ്പുരുത്തിനായി ഓർഗാനിക് ഇറിച്ചുവച്ച് വളം ഉപയോഗിക്കുക.","പെസ്റ്റ് നിയന്ത്രണത്തിനും മണ്ണിന്റെ ആരോഗ്യം നിലനിർത്തുന്നതിനും വിളകൾ തിരിച്ചു വളർത്തുക."],
+weatherContent:["ഇന്ന്: 27°C, അല്പം മഴ.","വഴികളിൽ വെള്ളം കുടുങ്ങാതിരിക്കാൻ ഉറപ്പാക്കുക.","നൈർദ്രത: 80%, പാഡി വളർച്ചയ്ക്ക് അനുയോജ്യം.","കാറ്റ്: ഇടത്തരം, ഉയർന്ന കാറ്റ് മുന്നറിയിപ്പ് ഇല്ല.","വാരാന്ത്യം: വ്യാഴവും ശനിയാഴ്ചയും മഴ സാധ്യത."],
+irrigationContent:["ഡ്രിപ്പ് ജലീകരണം 50% വരെ വെള്ളം ലാഭിക്കാം.","പാഡി തോട്ടങ്ങൾക്ക് 5cm വെള്ളം വേണ്ടതായിരിക്കും.","ജലീകരണത്തിന് മുമ്പ് മണ്ണിന്റെ ഈർപ്പ് പരിശോധിക്കുക.","പച്ചക്കറികൾക്കും പഴങ്ങൾക്കുമായി സ്പ്രിങ്ക്ലർ ഉപയോഗിക്കുക.","മൂലപ്പാടുകൾ കളഞ്ഞില്ലെന്ന് ഉറപ്പാക്കാൻ അതീവ ജലീകരണം ഒഴിവാക്കുക."],
+marketContent:["പടി: ₹22/കിഗ്രാം","തേങ്ങ: ₹38/തൂവൽ","വാഴ: ₹55/കിഗ്രാം","മസാലകൾ: ഏലക്കായ് ₹1200/കിഗ്രാം, മുളക് ₹450/കിഗ്രാം","പ്രത്യേക മണ്ടിയിൽ പണിക്കായുള്ള വില പ്രതിദിനം പരിശോധിക്കുക."],
+chatHeader:"കൃഷി മിത്ര", historyHeader:"ചാറ്റ് ചരിത്രം", profileHeader:"എന്റെ പ്രൊഫൈൽ",
+profileContent:["പേര്: കൃഷി രാം","ഫോൺ: +91 98765 43210","സ്ഥലം: തൃശൂർ, കേരളം","വിത്തുകൾ: പടി, തേങ്ങ, വാഴ","അനുഭവം: 10 വർഷം കൃഷി"]
+}
+};
+
+let selectedLang = 'en';
+let chatHistory = [];
+
+function setLang(lang){
+selectedLang = lang;
+goToPage('front-home');
+applyLang();
+}
+
+function applyLang(){
+const t = langTexts[selectedLang];
+document.getElementById('home-title').textContent = t.homeTitle;
+document.getElementById('home-subtitle').textContent = t.homeSubtitle;
+document.getElementById('home-button').textContent = t.homeButton;
+document.getElementById('crop-title').textContent = t.cropTitle;
+document.getElementById('crop-desc').textContent = t.cropDesc;
+document.getElementById('weather-title').textContent = t.weatherTitle;
+document.getElementById('weather-desc').textContent = t.weatherDesc;
+document.getElementById('irrigation-title').textContent = t.irrigationTitle;
+document.getElementById('irrigation-desc').textContent = t.irrigationDesc;
+document.getElementById('market-title').textContent = t.marketTitle;
+document.getElementById('market-desc').textContent = t.marketDesc;
+document.getElementById('footer-text').textContent = t.footerText;
+document.getElementById('login-title').textContent = t.loginTitle;
+document.getElementById('login-subtitle').textContent = t.loginSubtitle;
+document.getElementById('login-button').textContent = t.loginButton;
+document.getElementById('dashboard-title').textContent = t.dashboardTitle;
+document.getElementById('chat-button').querySelector('h3').textContent = t.chatButton;
+document.getElementById('history-button').querySelector('h3').textContent = t.historyButton;
+document.getElementById('profile-button').querySelector('h3').textContent = t.profileButton;
+document.getElementById('logout-button').querySelector('h3').textContent = t.logoutButton;
+document.getElementById('shortcut-crop').textContent = t.shortcutCrop;
+document.getElementById('shortcut-weather').textContent = t.shortcutWeather;
+document.getElementById('shortcut-irrigation').textContent = t.shortcutIrrigation;
+document.getElementById('shortcut-market').textContent = t.shortcutMarket;
+document.getElementById('crop-header').textContent = t.cropTitle;
+document.getElementById('weather-header').textContent = t.weatherTitle;
+document.getElementById('irrigation-header').textContent = t.irrigationTitle;
+document.getElementById('market-header').textContent = t.marketTitle;
+document.getElementById('chat-header').textContent = t.chatHeader;
+document.getElementById('history-header').textContent = t.historyHeader;
+document.getElementById('profile-header').textContent = t.profileHeader;
+
+document.getElementById('crop-content').innerHTML = t.cropContent.map(l=><p>${l}</p>).join('');
+document.getElementById('weather-content').innerHTML = t.weatherContent.map(l=><p>${l}</p>).join('');
+document.getElementById('irrigation-content').innerHTML = t.irrigationContent.map(l=><p>${l}</p>).join('');
+document.getElementById('market-content').innerHTML = t.marketContent.map(l=><p>${l}</p>).join('');
+document.getElementById('profile-content').innerHTML = t.profileContent.map(l=><p>${l}</p>).join('');
+
+// Update chat and history
+const chatBox = document.getElementById('chat-box');
+chatBox.innerHTML = '';
+chatHistory.slice(-2).forEach(c=>{
+const u = document.createElement('div'); u.className='user-msg'; u.textContent=c.user;
+const b = document.createElement('div'); b.className='bot-msg'; b.textContent=c.bot;
+chatBox.appendChild(u); chatBox.appendChild(b);
+});
+const historyList = document.getElementById('history-list');
+historyList.innerHTML = chatHistory.map(c=><p>You: ${c.user} | Bot: ${c.bot}</p>).join('');
+}
+
+function goToPage(page){
+document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(page).classList.remove('hidden');
+applyLang();
+}
+
+function logout(){ chatHistory=[]; goToPage('language-page'); }
+
+function sendMessage(){
+const input=document.getElementById('user-input');
+if(input.value.trim()==='') return;
+const chatBox=document.getElementById('chat-box');
+const userMsg=input.value;
+const botMsg = (selectedLang==='en') ? 🤖 Suggestion for: ${userMsg} : 🤖 നിർദ്ദേശം: ${userMsg};
+chatHistory.push({user:userMsg, bot:botMsg});
+
+// Show last 2 chats
+chatBox.innerHTML='';
+chatHistory.slice(-2).forEach(c=>{
+const u=document.createElement('div'); u.className='user-msg'; u.textContent=c.user;
+const b=document.createElement('div'); b.className='bot-msg'; b.textContent=c.bot;
+chatBox.appendChild(u); chatBox.appendChild(b);
+});
+
+// Update history page
+const historyList = document.getElementById('history-list');
+historyList.innerHTML = chatHistory.map(c=><p>You: ${c.user} | Bot: ${c.bot}</p>).join('');
+
+input.value='';
+chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+// Initialize
+goToPage('language-page');
+</script>
+</body>
+</html>
